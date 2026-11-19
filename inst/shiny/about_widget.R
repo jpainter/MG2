@@ -16,15 +16,21 @@ about_widget_ui <- function(id) {
   if (!nzchar(readme_path) || !file.exists(readme_path))
     readme_path <- file.path(getwd(), "..", "..", "README.md")
 
-  tagList(
+  # The navbar page is fillable, so the page itself does not scroll; like the
+  # other long tabs, this one provides its own scroll container.
+  tagList(tags$div(
+    style = "max-height: calc(100vh - 70px); overflow-y: auto;",
     tags$div(
-      style = "max-width: 860px; margin: 0 auto; padding: 24px 32px;",
+      style = "max-width: 1400px; margin: 0 auto; padding: 24px 32px;",
 
       # Live dependency summary
       uiOutput(ns("dep_summary")),
 
-      if (file.exists(readme_path)) {
-        shiny::includeMarkdown(readme_path)
+      if (file.exists(readme_path) && requireNamespace("markdown", quietly = TRUE)) {
+        # Leave <img src="logo.png"> for the browser to fetch from www/:
+        # includeMarkdown() tries to inline it relative to the working
+        # directory, fails, and warns "File 'logo.png' not found".
+        HTML(markdown::mark(file = readme_path, options = "-embed_resources"))
       } else {
         tagList(
           p("Documentation not found locally. Please see the README on GitHub:"),
@@ -33,7 +39,7 @@ about_widget_ui <- function(id) {
         )
       }
     )
-  )
+  ))
 }
 
 about_widget_server <- function(id) {
