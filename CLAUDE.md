@@ -358,6 +358,8 @@ Data elements are inferred from the loaded formula — nothing is hardcoded.
 | `cran` | **submitted to CRAN 2026-11-16** (pushed) | 0.2.0 as submitted. Cut from `feature/cloud-workspace`, so it contains all of that branch. Change only in response to CRAN. |
 | `size-reduction` | ready (pushed) | `cran` + tarball 4.99 -> 3.71 MB. Merge into `cran` if CRAN requests a resubmission; otherwise the start of 0.2.1. |
 | `feature/cloud-workspace` | merged into `cran` | Cloud storage workspace abstraction (Option B); see below |
+| `fix/about-tab` | ready (local, not pushed), off `cran` | About tab: next to other tabs, scrolls, wider; README renders without the `logo.png` warning; `markdown` added to Suggests (app failed to start without it). Merge into `size-reduction` so it ships with the resubmission / 0.2.1. |
+| `feature/docker` | committed (local, not pushed), off `cran` | `docker/` — Docker Hub image `ddarko/mg2` (app only). `ddarko/mg2:0.2.0` published 2026-11-19, pinned to `cran` @ `e9e2b69`. Merge into `main` with the rest after acceptance. |
 | `feature/url-load` | ready to test, **not** in `cran` | Load data from shared Google Drive / Dropbox / OneDrive URLs (Login tab); read-only, single-session stopgap |
 
 **`feature/url-load` — "Load from shared links":**
@@ -495,6 +497,19 @@ issue where `data.table::set()` converts yearmonth days back to months was never
 ---
 
 ## Pending changes
+
+### Carry `fix/about-tab` forward and refresh the Docker image (noted 2026-11-19)
+
+`ddarko/mg2:0.2.0` was published from the CRAN-submitted commit, so it lacks the
+`fix/about-tab` fixes. After acceptance or resubmission:
+
+1. Merge `fix/about-tab` into `size-reduction` (and with it into `cran` if CRAN asks
+   for changes, then `main`); add a `NEWS.md` entry.
+2. Push, then on `feature/docker` set `MG2_REF` (full SHA) and `MG2_VERSION` in
+   `docker/Dockerfile` to that commit and run `docker/build.sh --push`
+   (amd64 + arm64; tags version, `sha-<short>`, `latest`).
+3. The Docker image installs `markdown` explicitly; once it is in Suggests that line
+   can stay (harmless) or go.
 
 ### Default "Exclude most recent period" from the submission deadline (noted 2026-10-18)
 
