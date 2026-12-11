@@ -34,9 +34,6 @@ outlier_summary_values <- function(
     "seasonal3"
   )
 ) {
-  warn <- options(warn = -1)  # suppress divide-by-zero warnings
-  on.exit(options(warn))
-
   # Drop cols not present in data
   if ("expected" %in% cols) cols <- setdiff(cols, "expected")
   if (!"mad5"     %in% names(data)) cols <- setdiff(cols, "mad5")
@@ -66,13 +63,14 @@ outlier_summary_values <- function(
                            N.notSmall     = sum(!is.na(original)))]
   }
 
-  os <- dt[, .(
+  # min()/max() of an all-NA group warn and return +/-Inf; that is expected here.
+  os <- suppressWarnings(dt[, .(
     n      = sum(!is.na(original)),
     total  = sum(original, na.rm = TRUE),
     Min    = min(original,    na.rm = TRUE),
     Median = median(original, na.rm = TRUE),
     Max    = max(original,    na.rm = TRUE)
-  ), by = cols] |> tibble::as_tibble()
+  ), by = cols]) |> tibble::as_tibble()
 
   # Rows with no error flag at all
   flag_cols <- if ("AllSmall" %in% cols) setdiff(cols, "AllSmall") else cols
@@ -81,17 +79,17 @@ outlier_summary_values <- function(
     ~ which(is.na(.x) | .x == FALSE)
   ) |> purrr::reduce(intersect)
 
-  os.no.err <- os[no.err.rows, ] |>
+  os.no.err <- suppressWarnings(os[no.err.rows, ] |>
     dplyr::summarise(
       n      = sum(n,     na.rm = TRUE),
       total  = sum(total, na.rm = TRUE),
       Min    = min(Min,   na.rm = TRUE),
       Median = max(Median, na.rm = TRUE),
       Max    = max(Max,   na.rm = TRUE)
-    ) |>
+    )) |>
     dplyr::mutate(err = "No Error Flags")
 
-  os.errs <- purrr::map_df(cols, ~ {
+  os.errs <- suppressWarnings(purrr::map_df(cols, ~ {
     r <- dplyr::filter(os, !!rlang::sym(.x) == TRUE)
     if (nrow(r) == 0) r <- tibble::add_row(os[0, ])
     dplyr::bind_cols(tibble::tibble(err = .x), r)
@@ -105,7 +103,7 @@ outlier_summary_values <- function(
       Median = median(Median, na.rm = TRUE),
       Max    = max(Max,    na.rm = TRUE),
       .groups = "drop"
-    )
+    ))
 
   dplyr::bind_rows(os.errs, os.no.err) |>
     dplyr::bind_cols(os.total, os.notSmall)
@@ -140,10 +138,7 @@ outlier.summary.tibble <- function(
 ) {
   if (.print) cat("\n * outlier.summary.tibble")
 
-  warn <- options(warn = -1)  # suppress divide-by-zero warnings
-  on.exit(options(warn))
-
-  out <- outlier_summary_values(data, cols) |>
+  out <- suppressWarnings(outlier_summary_values(data, cols) |>
     dplyr::mutate(
       `%N` = ifelse(
         n > 0,
@@ -166,7 +161,7 @@ outlier.summary.tibble <- function(
       `Smallest Value`, `Median Value`, `Largest Value`
     ) |>
     dplyr::rename(`Error Flag` = err) |>
-    dplyr::mutate(dplyr::across(dplyr::everything(), as.character))
+    dplyr::mutate(dplyr::across(dplyr::everything(), as.character)))
 
   out[out == "-Inf"] <- "-"
 

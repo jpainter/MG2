@@ -315,8 +315,6 @@ evaluation_widget_server <- function(
       # Force all future operations to run sequentially
       plan(sequential)
 
-      testing = FALSE
-
       # Flag: has the user visited the Evaluation tab at least once?
       # mable_Data is expensive; keep it dormant until the user navigates there.
       # Once TRUE it never reverts, so it does not create a per-tab-switch loop.
@@ -1238,7 +1236,7 @@ evaluation_widget_server <- function(
               n_forecasts = n_forecasts,
               .var = 'total', numberForecastMonths = 12,
               type = .type, covariate = NULL, ensemble = ensemble,
-              msg = TRUE, .set.seed = TRUE
+              msg = TRUE, seed = 1432
             )
 
             validations    = model_metrics(test.forecasts, test_data, .var = 'total')
@@ -1394,7 +1392,7 @@ evaluation_widget_server <- function(
             ensemble             = run_ensemble,
             base_models          = base_names,
             msg                  = TRUE,
-            .set.seed            = TRUE
+            seed                 = 1432
           )
 
           if (validate_per_region) {
@@ -2365,21 +2363,6 @@ evaluation_widget_server <- function(
 
         split = split_col()
 
-        if (testing) {
-          save(
-            selected_data,
-            selected_split,
-            startingMonth,
-            endingMonth,
-            error,
-            missing_reports,
-            split,
-            agg_level,
-            levelNames,
-            file = "mable_Data_inputs.rda"
-          )
-        }
-
         mable.data = mable_data(
           tibble.data = selected_data,
           .orgUnit = FALSE, # group by orgunit
@@ -2395,15 +2378,9 @@ evaluation_widget_server <- function(
           agg_level = agg_level,
           levelNames = levelNames,
           remove.aggregate = TRUE,
-          .cat = TRUE,
-          # Testing:
-          testing = FALSE
+          .cat = TRUE
         )
 
-        # # testing
-        if (testing) {
-          saveRDS(mable.data, "mable.data.rds")
-        }
         return(mable.data)
       })
 

@@ -6,7 +6,7 @@
 epidemiological analysis of routine health data from DHIS2 systems. Functions are also
 usable in standalone R scripts.
 
-**Author:** John Painter (painter.ja@gmail.com) | **License:** GPL-3 | **Version:** 0.2.0
+**Author:** John Painter (painter.ja@gmail.com) | **License:** GPL-3 | **Version:** 0.2.1
 **Reference:** [R Packages (2e)](https://r-pkgs.org)
 
 ---
@@ -251,11 +251,26 @@ devtools::check()      # must pass before committing (baseline: 0E · 0W · 0N)
 
 ---
 
-## Current State (as of 2026-11-16)
+## Current State (as of 2026-12-11)
 
-**Version:** 0.2.0 | **check() baseline:** 0 ERRORs · 0 WARNINGs · 0 NOTEs
+**Version:** 0.2.1 | **check() baseline:** 0 ERRORs · 0 WARNINGs · 0 NOTEs
 (`devtools::check(cran = TRUE)` on the `cran` / `size-reduction` branches; `main`
 is still 0.1.9 and has not had this work)
+
+### CRAN resubmission (2026-12-11)
+
+CRAN's review of 0.2.0 asked for 5 changes (Description wording, 'shiny' quoting,
+no default home-folder writes, no `options(warn = -1)`, no fixed seed in functions).
+All done on branch **`cran-resubmit`** (= `cran` + `size-reduction` + `fix/about-tab`
++ fixes) as **0.2.1**; answers are in `cran-comments.md` § Resubmission. Local
+`check(cran, remote, manual, --run-donttest)`: 0E · 0W · 2N (new submission; Tidy);
+tarball 3.71 MB. Remaining: win-builder, then the maintainer runs `submit_cran()`.
+New rules from the review: functions take `seed = NULL` (restore RNG via
+`.mg2_restore_rng_on_exit()`), never `set.seed(<constant>)`; never `options(warn=)`;
+no default write location, not even an interactive prompt default.
+
+**Tooling gotcha:** `devtools::document()` segfaulting in `rdtools` (`c_rd_aliases`)
+meant a stale `rdtools` binary built for an older R; `install.packages("rdtools")` fixes it.
 
 ### CRAN submission (2026-11-16)
 

@@ -14,7 +14,7 @@ tsmodels(
   covariate = NULL,
   ensemble = TRUE,
   msg = TRUE,
-  .set.seed = TRUE,
+  seed = NULL,
   base_models = NULL
 )
 }
@@ -38,7 +38,10 @@ tsmodels(
 
 \item{msg}{Logical. Print progress messages.}
 
-\item{.set.seed}{Logical. Set random seed for reproducibility.}
+\item{seed}{Integer or \code{NULL} (default). When supplied, the random-number
+generator is seeded with it before model fitting and before forecast
+simulation, so results are reproducible; the caller's random-number state
+is restored on exit. \code{NULL} leaves the random-number state untouched.}
 
 \item{base_models}{Character vector of base-model short names to fit
 (e.g. \code{c("a", "e")} for ARIMA + ETS only).  \code{NULL} (default) fits all.

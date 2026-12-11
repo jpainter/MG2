@@ -12,10 +12,10 @@ mg2_demo_setup(
 )
 }
 \arguments{
-\item{dir}{Path to the directory to create (or reuse). If \code{NULL} (default),
-an interactive directory chooser opens: a folder-picker dialog in
-RStudio/Positron, or a \code{readline()} prompt in the console.
-Pass an explicit path to skip the prompt, e.g. \code{dir = "~/mg2_demo"}.}
+\item{dir}{Path to the directory to create (or reuse). If \code{NULL} (default)
+and the session is interactive, you are asked for one: a folder-picker
+dialog in RStudio/Positron, or a prompt in the console. There is no
+default location; in a non-interactive session \code{dir} must be given.}
 
 \item{overwrite}{Logical. If \code{TRUE}, overwrites existing files in \code{dir}
 (default \code{FALSE} — skips files that already exist).}

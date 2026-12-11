@@ -14,7 +14,6 @@ mostFrequentReportingOUs(
   reporting_rule = NULL,
   data_categories = NULL,
   strict = TRUE,
-  testing = FALSE,
   .cat = FALSE
 )
 }
@@ -41,8 +40,6 @@ as consistently reporting.}
 (default) counts every calendar period in \verb{[startingMonth, endingMonth]},
 so a system-wide gap month penalises any facility that missed it. \code{FALSE}
 counts only periods that appear somewhere in the data for that year.}
-
-\item{testing}{logical; save intermediate objects for debugging}
 
 \item{.cat}{logical; print progress messages to the console}
 }

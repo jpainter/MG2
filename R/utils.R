@@ -459,3 +459,29 @@ check_mg2_dependencies <- function() {
 .mg2_elapsed <- function(t0) {
   sprintf("%.2f sec elapsed", as.numeric(difftime(Sys.time(), t0, units = "secs")))
 }
+
+#' Restore the caller's random-number state when the calling function exits
+#'
+#' For functions that take a user-supplied `seed =`: seeding must not leave the
+#' global random-number stream changed (CRAN policy). Call this before the
+#' first `set.seed()`; it registers an `on.exit()` handler in the calling
+#' function that puts back `.Random.seed` exactly as it was (or removes it if
+#' the session had not used the RNG yet). Same approach as `withr::with_seed()`.
+#' @param envir The calling function's frame.
+#' @return `NULL`, invisibly.
+#' @keywords internal
+#' @noRd
+.mg2_restore_rng_on_exit <- function(envir = parent.frame()) {
+  genv <- globalenv()
+  had  <- exists(".Random.seed", envir = genv, inherits = FALSE)
+  old  <- if (had) get(".Random.seed", envir = genv, inherits = FALSE)
+  restore <- function() {
+    if (had) {
+      assign(".Random.seed", old, envir = genv)
+    } else if (exists(".Random.seed", envir = genv, inherits = FALSE)) {
+      rm(".Random.seed", envir = genv)
+    }
+  }
+  do.call(base::on.exit, list(bquote(.(restore)()), add = TRUE), envir = envir)
+  invisible(NULL)
+}

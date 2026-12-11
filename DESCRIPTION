@@ -1,12 +1,12 @@
 Package: MG2
 Title: Magic Glasses 2: Epidemiological Analysis of 'DHIS2' Health Data
-Version: 0.2.0
-Date: 2026-11-16
+Version: 0.2.1
+Date: 2026-12-11
 Authors@R:
     person("John", "Painter", , "painter.ja@gmail.com", role = c("aut", "cre"),
            comment = c(ORCID = "https://orcid.org/0000-0002-1750-8391"))
-Description: An interactive 'Shiny' application and set of R functions for
-    exploring, assessing, and analyzing routine health data from 'DHIS2'
+Description: An interactive 'shiny' application for exploring, assessing,
+    and analyzing routine health data from 'DHIS2'
     <https://dhis2.org> health information systems. Supports data quality
     assessment, outlier detection, reporting bias analysis, and time-series
     trend evaluation. Functions can also be used independently in standalone

@@ -11,7 +11,9 @@ mg2_pdrlao_setup(
 )
 }
 \arguments{
-\item{dir}{Path to the directory. If \code{NULL}, uses an interactive chooser.}
+\item{dir}{Path to the directory. If \code{NULL} (default) and the session is
+interactive, you are asked for one; there is no default location. In a
+non-interactive session \code{dir} must be given.}
 
 \item{overwrite}{Logical. Overwrite existing files (default \code{FALSE}).}
 

@@ -188,7 +188,6 @@ cleanedData = function(
 #'   (default) counts every calendar period in `[startingMonth, endingMonth]`,
 #'   so a system-wide gap month penalises any facility that missed it. `FALSE`
 #'   counts only periods that appear somewhere in the data for that year.
-#' @param testing logical; save intermediate objects for debugging
 #' @param .cat logical; print progress messages to the console
 #' @return A character vector of `orgUnit` ids that reported consistently
 #'   (within `missing_reports` missed periods) in every year of the window.
@@ -203,7 +202,6 @@ mostFrequentReportingOUs <- function(
   reporting_rule = NULL,     # "all_categories" | "all_elements" | "any_selected" | "any_data"
   data_categories = NULL,
   strict = TRUE,             # TRUE: require all calendar months; FALSE: only months with any reports
-  testing = FALSE,
   .cat = FALSE
 ) {
   # Resolve reporting_rule from legacy count.any if not supplied explicitly.
@@ -276,8 +274,6 @@ mostFrequentReportingOUs <- function(
   # the rule, shared with the reporting widget's charts (R/fct_reporting.R)
   has_cats <- !is.null(data_categories) && length(data_categories) > 0
   dt_rep <- facility_reports(dt, period, reporting_rule, data_categories)
-
-  if (testing) saveRDS(dt_rep, "mostFrequentReportingOUs.data.rds")
 
   if (.cat) {
     cat('\n - mr (data.table)')
@@ -1743,7 +1739,6 @@ MAPE = function(
 #' @param agg_level Character. Aggregation level name.
 #' @param remove.aggregate Logical. Remove aggregate row (default `TRUE`).
 #' @param .cat Logical. Print progress messages (default `FALSE`).
-#' @param testing Logical. Save intermediate objects for debugging.
 #' @param ... Passed to sub-functions.
 #'
 #' @return A tsibble aggregated to the requested level, ready for modelling.
@@ -1764,17 +1759,9 @@ mable_data = function(
   agg_level = NULL,
   remove.aggregate = TRUE,
   .cat = FALSE,
-  testing = FALSE,
   ...
 ) {
   if (.cat) cat("\n* mable_data")
-
-  if (testing) {
-    saveRDS(tibble.data, "tibble.data.rds")
-    save(.orgUnit, hts, remove.aggregate, .error, .startingMonth, .endingMonth,
-         .missing_reports, agg_level, levelNames, .split, covariates,
-         file = "mable_data_parameters.rda")
-  }
 
   d = tibble.data %>% error_factor
 
@@ -1856,8 +1843,6 @@ mable_data = function(
       .cat          = .cat
     )
   }
-
-  if (testing) saveRDS(data.agg.ts, "data.agg.ts.rds")
 
   if (.cat) cat("\n - end mable_data")
   return(data.agg.ts)
@@ -2309,7 +2294,10 @@ best_fables_accuracy = function(
 #' @param covariate Character. Covariate column name (when `type` includes it).
 #' @param ensemble Logical. Also return ensemble combination forecasts.
 #' @param msg Logical. Print progress messages.
-#' @param .set.seed Logical. Set random seed for reproducibility.
+#' @param seed Integer or `NULL` (default). When supplied, the random-number
+#'   generator is seeded with it before model fitting and before forecast
+#'   simulation, so results are reproducible; the caller's random-number state
+#'   is restored on exit. `NULL` leaves the random-number state untouched.
 #'
 #' @param base_models Character vector of base-model short names to fit
 #'   (e.g. `c("a", "e")` for ARIMA + ETS only).  `NULL` (default) fits all.
@@ -2327,9 +2315,10 @@ tsmodels = function(
   covariate            = NULL,
   ensemble             = TRUE,
   msg                  = TRUE,
-  .set.seed            = TRUE,
+  seed                 = NULL,
   base_models          = NULL
 ) {
+  if (!is.null(seed)) .mg2_restore_rng_on_exit()
   valid_types = c("transform and covariate", "transform", "covariate")
   if (!is.na(type) && !type %in% valid_types) {
     warning("tsmodels(): `type` must be one of: ", paste(valid_types, collapse = ", "), call. = FALSE)
@@ -2442,7 +2431,7 @@ tsmodels = function(
   # Covariate types need rlang::inject() to substitute the covariate symbol (!!covariate)
   # into the model formulas — unavoidable since the column name is runtime-determined.
   if (!is.na(type) && type == "covariate") {
-    if (.set.seed) set.seed(1432)
+    if (!is.null(seed)) set.seed(seed)
     if (.use_prophet) {
       if (msg) cat(" (base + prophet)")
       primary_models <- tryCatch(
@@ -2525,7 +2514,7 @@ tsmodels = function(
                "\n - tsmodels: Preparing primary forecasts...")
 
   .t_stage <- Sys.time()
-  if (.set.seed) set.seed(1432)
+  if (!is.null(seed)) set.seed(seed)
 
   primary_forecasts = primary_models %>%
     fabletools::forecast(h = numberForecastMonths, times = n_forecasts) %>%
@@ -2536,7 +2525,7 @@ tsmodels = function(
   if (ensemble) {
     if (msg) cat("\n - tsmodels: Preparing ensemble forecasts...")
     .t_stage <- Sys.time()
-    if (.set.seed) set.seed(1432)
+    if (!is.null(seed)) set.seed(seed)
     combo_forecasts = combination_forecasts(primary_forecasts)
     if (msg) cat("\n - tsmodels: Ensemble forecasts finished.", .mg2_elapsed(.t_stage))
     if (msg) cat("\n - tsmodels: Total time.", .mg2_elapsed(.t_total))

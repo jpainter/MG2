@@ -1,5 +1,20 @@
-# MG2 (development version)
+# MG2 0.2.1
 
+Resubmission to CRAN, answering the review of 0.2.0.
+
+* **`mg2_demo_setup()` / `mg2_pdrlao_setup()` no longer have a default folder.**
+  With `dir = NULL` they still ask for one interactively (folder picker or
+  console prompt), but no longer offer `~/mg2_demo` and no longer fall back to
+  it on an empty answer. In a non-interactive session `dir` is now required.
+* **`tsmodels()`: `.set.seed = TRUE` replaced by `seed = NULL`.** The function
+  no longer seeds the random-number generator unless you pass a seed; when you
+  do, your session's random-number state is restored afterwards. The app passes
+  `seed = 1432`, so its results are unchanged.
+* **`mostFrequentReportingOUs()` and `mable_data()` lose their `testing`
+  argument**, which saved debugging files to the working directory.
+* `outlier_summary_values()` / `outlier.summary.tibble()` no longer change
+  `options(warn)`; the expected warnings from `min()`/`max()` on empty groups are
+  suppressed locally instead.
 * **Smaller package** (source tarball 4.99 MB -> 3.71 MB). The all-levels Sierra
   Leone demo dataset (`mg2_demo_alllevels`) is no longer bundled:
   `mg2_demo_setup()` downloads it on first use from the `demo-data` GitHub release

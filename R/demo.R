@@ -8,10 +8,10 @@
 #' directory to the path returned, and skip the Login step — the demo data
 #' is ready to explore from the Data tab onward.
 #'
-#' @param dir Path to the directory to create (or reuse). If `NULL` (default),
-#'   an interactive directory chooser opens: a folder-picker dialog in
-#'   RStudio/Positron, or a `readline()` prompt in the console.
-#'   Pass an explicit path to skip the prompt, e.g. `dir = "~/mg2_demo"`.
+#' @param dir Path to the directory to create (or reuse). If `NULL` (default)
+#'   and the session is interactive, you are asked for one: a folder-picker
+#'   dialog in RStudio/Positron, or a prompt in the console. There is no
+#'   default location; in a non-interactive session `dir` must be given.
 #' @param overwrite Logical. If `TRUE`, overwrites existing files in `dir`
 #'   (default `FALSE` — skips files that already exist).
 #' @param all_levels Logical. Also write the all-levels dataset (national,
@@ -35,28 +35,9 @@
 mg2_demo_setup <- function(dir = NULL, overwrite = FALSE, all_levels = TRUE,
                            cache_dir = tools::R_user_dir("MG2", which = "cache")) {
 
-  # --- resolve directory interactively if not supplied ----------------------
   if (is.null(dir)) {
-    # Try the IDE folder-picker; fall back to readline() if unavailable
-    dir <- tryCatch(
-      if (requireNamespace("rstudioapi", quietly = TRUE) &&
-          rstudioapi::isAvailable() &&
-          exists("selectDirectory", envir = asNamespace("rstudioapi")))
-        rstudioapi::selectDirectory(
-          caption = "Choose a folder for MG2 demo data",
-          label   = "Select",
-          path    = path.expand("~")
-        ),
-      error = function(e) NULL
-    )
-
-    if (is.null(dir) || !nzchar(dir)) {
-      default_path <- file.path(path.expand("~"), "mg2_demo")
-      answer <- readline(
-        prompt = paste0("Directory for demo data [", default_path, "]: ")
-      )
-      dir <- if (nzchar(trimws(answer))) trimws(answer) else default_path
-    }
+    dir <- .mg2_choose_demo_dir("Choose a folder for MG2 demo data",
+                                "mg2_demo_setup")
   }
 
   dir <- path.expand(dir)
@@ -187,7 +168,9 @@ mg2_demo_setup <- function(dir = NULL, overwrite = FALSE, all_levels = TRUE,
 #' `demo-data` the first time this function runs and cached under
 #' `tools::R_user_dir("MG2", "cache")`; later calls work offline.
 #'
-#' @param dir Path to the directory. If `NULL`, uses an interactive chooser.
+#' @param dir Path to the directory. If `NULL` (default) and the session is
+#'   interactive, you are asked for one; there is no default location. In a
+#'   non-interactive session `dir` must be given.
 #' @param overwrite Logical. Overwrite existing files (default `FALSE`).
 #' @param cache_dir Where downloaded files are kept between calls.
 #' @return The path to `dir`, invisibly.
@@ -205,22 +188,8 @@ mg2_pdrlao_setup <- function(dir = NULL, overwrite = FALSE,
                              cache_dir = tools::R_user_dir("MG2", which = "cache")) {
 
   if (is.null(dir)) {
-    dir <- tryCatch(
-      if (requireNamespace("rstudioapi", quietly = TRUE) &&
-          rstudioapi::isAvailable() &&
-          exists("selectDirectory", envir = asNamespace("rstudioapi")))
-        rstudioapi::selectDirectory(
-          caption = "Choose a folder for PDR Lao demo data",
-          label   = "Select",
-          path    = path.expand("~")
-        ),
-      error = function(e) NULL
-    )
-    if (is.null(dir) || !nzchar(dir)) {
-      default_path <- file.path(path.expand("~"), "mg2_pdrlao_demo")
-      answer <- readline(prompt = paste0("Directory [", default_path, "]: "))
-      dir <- if (nzchar(trimws(answer))) trimws(answer) else default_path
-    }
+    dir <- .mg2_choose_demo_dir("Choose a folder for PDR Lao demo data",
+                                "mg2_pdrlao_setup")
   }
 
   dir <- path.expand(dir)
@@ -351,3 +320,32 @@ mg2_pdrlao_setup <- function(dir = NULL, overwrite = FALSE,
 #' @keywords internal
 #' @noRd
 .mg2_dataset <- function(name) getExportedValue("MG2", name)
+
+#' Ask the user for a demo-data folder (no default location)
+#'
+#' CRAN policy: nothing is written to the user's home filespace by default.
+#' The folder must come from the user, by picker or prompt; an empty answer,
+#' or a non-interactive session, is an error rather than a fallback path.
+#' @param caption Picker / prompt text.
+#' @param fn Name of the calling function, for the error message.
+#' @return A non-empty path.
+#' @keywords internal
+#' @noRd
+.mg2_choose_demo_dir <- function(caption, fn) {
+  how <- sprintf('Pass one explicitly, e.g. %s(file.path(tempdir(), "demo")).', fn)
+  if (!interactive()) {
+    stop("`dir` is required in a non-interactive session. ", how, call. = FALSE)
+  }
+  dir <- tryCatch(
+    if (requireNamespace("rstudioapi", quietly = TRUE) &&
+        rstudioapi::isAvailable() &&
+        exists("selectDirectory", envir = asNamespace("rstudioapi")))
+      rstudioapi::selectDirectory(caption = caption, label = "Select"),
+    error = function(e) NULL
+  )
+  if (is.null(dir) || !nzchar(dir)) {
+    dir <- trimws(readline(prompt = paste0(caption, ": ")))
+  }
+  if (!nzchar(dir)) stop("No folder chosen. ", how, call. = FALSE)
+  dir
+}
