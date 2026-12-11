@@ -264,7 +264,9 @@ no default home-folder writes, no `options(warn = -1)`, no fixed seed in functio
 All done on branch **`cran-resubmit`** (= `cran` + `size-reduction` + `fix/about-tab`
 + fixes) as **0.2.1**; answers are in `cran-comments.md` § Resubmission. Local
 `check(cran, remote, manual, --run-donttest)`: 0E · 0W · 2N (new submission; Tidy);
-tarball 3.71 MB. Remaining: win-builder, then the maintainer runs `submit_cran()`.
+tarball 3.71 MB. Linux (`rocker/geospatial`, emulated amd64, `--as-cran --run-donttest`):
+0E · 0W · 2N (new submission; `mg2_pdrlao_setup` example 5.9 s under emulation).
+Win-builder R-devel submitted 2026-12-11, result by email. Then the maintainer runs `submit_cran()`.
 New rules from the review: functions take `seed = NULL` (restore RNG via
 `.mg2_restore_rng_on_exit()`), never `set.seed(<constant>)`; never `options(warn=)`;
 no default write location, not even an interactive prompt default.
@@ -342,6 +344,10 @@ rocker/geospatial:latest <script>` with `remotes::install_deps(dependencies = TR
 then `R CMD check --as-cran` (2026-11-16 run: ~30 min under emulation on Apple
 Silicon). `rocker/geospatial` has GDAL/GEOS/PROJ for `sf`/`terra` but no LaTeX —
 expect a PDF-manual error that is the container's, not the package's.
+As of 2026-12 GNU `tar` fails under amd64 emulation ("Cannot mkdir: Function not
+implemented"): set `TAR=internal R_INSTALL_TAR=internal`, extract with
+`untar(tar = "internal")`, and do the work in the container's `/tmp` (bind mounts
+from `/private/tmp` fail too).
 
 **All tabs functional end-to-end:**
 Setup → Metadata (incl. validation rules + form viewer) → Regions → Data (formula +
