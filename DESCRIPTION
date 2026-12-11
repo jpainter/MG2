@@ -67,6 +67,7 @@ Suggests:
     leaflegend,
     leaflet,
     lemon,
+    markdown,
     officer,
     parallelly,
     patchwork,

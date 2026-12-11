@@ -281,7 +281,6 @@ ui <- bslib::page_navbar(
     value = "Assistant",
     chat_widget_ui("chat1")
   ),
-  bslib::nav_spacer(),
   bslib::nav_panel("About",      about_widget_ui("about"))
 )
 
