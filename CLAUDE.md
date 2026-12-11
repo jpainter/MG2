@@ -266,7 +266,9 @@ All done on branch **`cran-resubmit`** (= `cran` + `size-reduction` + `fix/about
 `check(cran, remote, manual, --run-donttest)`: 0E · 0W · 2N (new submission; Tidy);
 tarball 3.71 MB. Linux (`rocker/geospatial`, emulated amd64, `--as-cran --run-donttest`):
 0E · 0W · 2N (new submission; `mg2_pdrlao_setup` example 5.9 s under emulation).
-Win-builder R-devel submitted 2026-12-11, result by email. Then the maintainer runs `submit_cran()`.
+Win-builder R-devel: 1 NOTE (new submission; gnu.org URL unreachable from CRAN, so
+the README license badge now links CRAN's GPL-3 page). **0.2.1 resubmitted to CRAN
+2026-12-11** from `cran` @ `a847fd8`; awaiting incoming checks and review.
 New rules from the review: functions take `seed = NULL` (restore RNG via
 `.mg2_restore_rng_on_exit()`), never `set.seed(<constant>)`; never `options(warn=)`;
 no default write location, not even an interactive prompt default.
@@ -376,7 +378,7 @@ Data elements are inferred from the loaded formula — nothing is hardcoded.
 | Branch | Status | Purpose |
 |---|---|---|
 | `main` | stable, 0.1.9 | What `install_github()` users get. Untouched until CRAN accepts. |
-| `cran` | **submitted to CRAN 2026-11-16** (pushed) | 0.2.0 as submitted. Cut from `feature/cloud-workspace`, so it contains all of that branch. Change only in response to CRAN. |
+| `cran` | **0.2.1 resubmitted to CRAN 2026-12-11** (pushed, = `cran-resubmit`) | As submitted; now includes `size-reduction` and `fix/about-tab`. Change only in response to CRAN. |
 | `size-reduction` | ready (pushed) | `cran` + tarball 4.99 -> 3.71 MB. Merge into `cran` if CRAN requests a resubmission; otherwise the start of 0.2.1. |
 | `feature/cloud-workspace` | merged into `cran` | Cloud storage workspace abstraction (Option B); see below |
 | `fix/about-tab` | ready (local, not pushed), off `cran` | About tab: next to other tabs, scrolls, wider; README renders without the `logo.png` warning; `markdown` added to Suggests (app failed to start without it). Merge into `size-reduction` so it ships with the resubmission / 0.2.1. |
